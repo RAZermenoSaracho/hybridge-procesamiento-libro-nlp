@@ -30,7 +30,7 @@ def load_book(path: Path) -> str:
     return body
 
 
-def iter_blocks(text: str, size: int, max_length: int):
+def iter_blocks(text: str, size: int, max_length: int, *, preserve_paragraphs: bool = False):
     """Divide el cuerpo sin perder caracteres ni partir palabras."""
     start = 0
     while start < len(text):
@@ -39,6 +39,9 @@ def iter_blocks(text: str, size: int, max_length: int):
             paragraph_end = text.rfind("\n\n", start, end)
             if paragraph_end != -1:
                 end = paragraph_end + 2
+            elif preserve_paragraphs:
+                paragraph_end = text.find("\n\n", end - 1)
+                end = len(text) if paragraph_end == -1 else paragraph_end + 2
             else:
                 while end > start and not text[end - 1].isspace():
                     end -= 1
@@ -47,9 +50,18 @@ def iter_blocks(text: str, size: int, max_length: int):
                     while end < len(text) and not text[end].isspace():
                         end += 1
         if end - start > max_length:
+            if preserve_paragraphs:
+                raise ValueError("Un párrafo supera el límite de spaCy.")
             raise ValueError("Un bloque supera el límite de spaCy y no se puede dividir por espacios.")
         yield text[start:end]
         start = end
+
+
+def retained_lemma(token) -> str | None:
+    """Aplica el filtro de tokens y devuelve el lema en minúsculas."""
+    if token.is_space or token.is_punct or token.is_stop:
+        return None
+    return token.lemma_.lower()
 
 
 def lemmatize(text: str, nlp) -> tuple[list[str], dict]:
@@ -62,9 +74,9 @@ def lemmatize(text: str, nlp) -> tuple[list[str], dict]:
     for doc in nlp.pipe(blocks, batch_size=8):
         initial += len(doc)
         for token in doc:
-            if token.is_space or token.is_punct or token.is_stop:
+            lemma = retained_lemma(token)
+            if lemma is None:
                 continue
-            lemma = token.lemma_.lower()
             lemmas.append(lemma)
             if len(examples) < EXAMPLE_LIMIT and token.text.lower() != lemma:
                 examples.setdefault(token.text, lemma)

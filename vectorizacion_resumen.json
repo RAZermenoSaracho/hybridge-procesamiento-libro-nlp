@@ -1,0 +1,64 @@
+{
+  "documentos": 8921,
+  "vocabulario": 16871,
+  "lemas_conservados": 146098,
+  "bow": {
+    "dimensiones": [
+      8921,
+      16871
+    ],
+    "elementos_no_cero": 138122,
+    "figura": "figures/bow_pca_3d.png",
+    "varianza_explicada_pct": [
+      18.53,
+      4.184,
+      2.9456
+    ]
+  },
+  "tfidf": {
+    "dimensiones": [
+      8921,
+      16871
+    ],
+    "elementos_no_cero": 138122,
+    "figura": "figures/tfidf_pca_3d.png",
+    "varianza_explicada_pct": [
+      6.6683,
+      4.05,
+      2.6473
+    ]
+  },
+  "pca": {
+    "componentes": 3,
+    "semilla": 42,
+    "terminos_graficados": 150,
+    "seleccion": "Frecuencia total de BoW descendente, con desempate por orden lexicográfico."
+  },
+  "ejemplos": [
+    {
+      "documento": 1,
+      "terminos": [
+        {
+          "lema": "don",
+          "conteo_bow": 42,
+          "peso_tfidf": 0.323859
+        },
+        {
+          "lema": "quijote",
+          "conteo_bow": 42,
+          "peso_tfidf": 0.342287
+        },
+        {
+          "lema": "aventura",
+          "conteo_bow": 21,
+          "peso_tfidf": 0.319902
+        },
+        {
+          "lema": "suceso",
+          "conteo_bow": 18,
+          "peso_tfidf": 0.303392
+        }
+      ]
+    }
+  ]
+}
