@@ -6,4 +6,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
-/outputs/
+/outputs/*
+!/outputs/don_quijote_lemas.txt
+!/outputs/distribucional_resumen.json
+*.model
+*.model.*
+*.kv
+*.kv.*

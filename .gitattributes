@@ -1,0 +1,2 @@
+# Conserva los espacios al final de los lemas tal como los devuelve spaCy.
+/outputs/don_quijote_lemas.txt whitespace=-blank-at-eol

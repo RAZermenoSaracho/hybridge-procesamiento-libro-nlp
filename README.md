@@ -100,3 +100,53 @@ En el primer documento, que incluye el título y entradas del índice, `don` y `
 ![PCA en 3D de TF-IDF con 150 términos](figures/tfidf_pca_3d.png)
 
 En la prueba controlada se verificaron matrices de 3 × 4, conteos exactos y pesos TF-IDF calculados por separado. En el libro completo, se cotejaron todas las filas con el corpus de oraciones, se abrieron los dos PNG y se volvió a calcular la varianza explicada por cada PCA. Al ejecutar `preprocess.py`, tanto el TXT de lemas como su resumen coincidieron con las salidas anteriores. El TXT original conservó su SHA-256.
+
+## Checkpoint 5 · Semántica Distribucional
+
+Bag of Words representa cada oración mediante conteos de lemas. TF-IDF pondera esos conteos según la frecuencia del lema en el conjunto de oraciones. Word2Vec aprende un vector denso por lema a partir de las palabras cercanas en el texto. CBOW predice el lema central a partir de su contexto. Skip-gram usa el lema central para predecir los lemas del contexto. [Cuaderno de Semántica Distribucional de Hybridge](https://hub.hybridge.education/doc/5-semantica-distribucional-z53ttxPRQ7)
+
+`distribucional.py` lee `outputs/checkpoint4/corpus_oraciones.jsonl` y pasa a Gensim un arreglo de lemas por oración. Conserva el orden de las oraciones, el orden de los lemas y unidades compuestas como `armar él`. El TXT lematizado se entrega como salida del preprocesamiento.
+
+Los dos modelos se entrenaron desde cero con Gensim 4.4.0. Compartieron 50 dimensiones (`vector_size`), una ventana máxima de 5 (`window`), frecuencia mínima de 3 (`min_count`), 15 épocas (`epochs`), semilla 42 (`seed`) y un hilo de entrenamiento (`workers=1`). Se usó `sg=0` para CBOW y `sg=1` para Skip-gram. Se conservaron los demás valores predeterminados de Gensim. El cuaderno usa `min_count=1` para su ejemplo pequeño. Con el libro completo, `min_count=3` permite aprender vectores de lemas con al menos tres apariciones.
+
+### Reproducir el flujo completo
+
+Ejecuta estos comandos desde la raíz de un clon que incluya el Checkpoint 5. Si el entorno dedicado ya existe, empieza por la instalación de requisitos.
+
+```bash
+NLP_ENV="$PWD/.conda/envs/nlp-checkpoint3"
+conda create --yes --prefix "$NLP_ENV" python=3.11.18 pip
+conda run -p "$NLP_ENV" python -m pip install -r requirements.txt
+conda run -p "$NLP_ENV" python -m pip check
+conda run -p "$NLP_ENV" python preprocess.py --input data/don_quijote.txt --output outputs/don_quijote_lemas.txt
+conda run -p "$NLP_ENV" python vectorize.py --input data/don_quijote.txt
+PYTHONHASHSEED=42 conda run -p "$NLP_ENV" python distribucional.py
+```
+
+`vectorize.py` regenera el JSONL de oraciones, las matrices y las gráficas de BoW y TF-IDF. La última orden entrena ambos modelos, genera sus figuras y guarda los conteos, parámetros y vecinos en [el resumen JSON](outputs/distribucional_resumen.json). `PYTHONHASHSEED=42` fija la semilla de hash de Python para la ejecución.
+
+Para consultar otros lemas, usa `--words`. El programa avisa si alguno queda fuera del vocabulario.
+
+```bash
+PYTHONHASHSEED=42 conda run -p "$NLP_ENV" python distribucional.py --words quijote sancho 'armar él' --output-dir outputs/consulta
+```
+
+### Resultados con el libro completo
+
+El corpus contiene **8 921 oraciones**, **146 098 apariciones de lemas** y **16 871 lemas distintos** antes del filtro de frecuencia. CBOW y Skip-gram aprendieron vectores de 50 dimensiones para los mismos **5 724 lemas**. El TXT generado por `preprocess.py` contiene **146 098 líneas** y coincidió byte por byte al regenerarlo, incluidos los espacios finales de 14 lemas devueltos por spaCy.
+
+| Lema | Tres vecinos CBOW (coseno) | Tres vecinos Skip-gram (coseno) |
+| --- | --- | --- |
+| `caballero` | `caballeer` (0,890176), `hágote` (0,711460), `profesa` (0,702322) | `tenar` (0,743252), `fazaña` (0,726087), `insigne` (0,705326) |
+| `molino` | `ándemir` (0,981772), `simo` (0,981351), `alcornoque` (0,981301) | `aspa` (0,875148), `viento` (0,860790), `toro` (0,817601) |
+| `escudero` | `aventurero` (0,775896), `pasado` (0,754079), `gracioso` (0,747592) | `aventurero` (0,688101), `usado` (0,636067), `asendereado` (0,631760) |
+
+Las similitudes se calculan con el coseno en las 50 dimensiones del modelo. Las cercanías reflejan el uso de los lemas en este libro y varían entre modelos. La tabla conserva las formas que devolvió el lematizador.
+
+Ambas gráficas muestran los mismos 120 lemas. Se etiquetaron `caballero`, `molino` y `escudero` y se añadieron los 117 términos restantes de mayor frecuencia en el vocabulario común, con desempate lexicográfico. El PCA de tres componentes se ajustó por separado sobre los vectores de cada modelo, así que cada proyección tiene sus propios ejes. Los porcentajes indican la varianza explicada dentro de cada proyección.
+
+![PCA en 3D de Word2Vec CBOW con 120 lemas](figures/word2vec_cbow_pca_3d.png)
+
+![PCA en 3D de Word2Vec Skip-gram con 120 lemas](figures/word2vec_skipgram_pca_3d.png)
+
+En la ejecución completa, Gensim 4.4.0 emitió dos avisos internos de `our_dot_float` asociados a un problema numérico documentado de la biblioteca. El entrenamiento terminó y una segunda ejecución produjo el mismo JSON y los mismos PNG byte por byte en el entorno verificado. [Incidencia de Gensim #3665](https://github.com/piskvorky/gensim/issues/3665)

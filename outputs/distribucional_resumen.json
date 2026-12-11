@@ -1,0 +1,137 @@
+{
+  "corpus": "outputs/checkpoint4/corpus_oraciones.jsonl",
+  "oraciones": 8921,
+  "lemas_totales": 146098,
+  "lemas_distintos": 16871,
+  "parametros": {
+    "vector_size": 50,
+    "window": 5,
+    "min_count": 3,
+    "epochs": 15,
+    "seed": 42,
+    "workers": 1
+  },
+  "vocabulario_comun": 5724,
+  "pca": {
+    "componentes": 3,
+    "terminos_graficados": 120,
+    "etiquetas": [
+      "caballero",
+      "molino",
+      "escudero"
+    ],
+    "seleccion": "Lemas de ejemplo y términos comunes por frecuencia descendente, con desempate lexicográfico."
+  },
+  "modelos": {
+    "cbow": {
+      "sg": 0,
+      "vocabulario": 5724,
+      "figura": "figures/word2vec_cbow_pca_3d.png",
+      "varianza_explicada_pct": [
+        20.4527,
+        15.7195,
+        12.697
+      ],
+      "vecinos": {
+        "caballero": [
+          {
+            "lema": "caballeer",
+            "similitud_coseno": 0.890176
+          },
+          {
+            "lema": "hágote",
+            "similitud_coseno": 0.71146
+          },
+          {
+            "lema": "profesa",
+            "similitud_coseno": 0.702322
+          }
+        ],
+        "molino": [
+          {
+            "lema": "ándemir",
+            "similitud_coseno": 0.981772
+          },
+          {
+            "lema": "simo",
+            "similitud_coseno": 0.981351
+          },
+          {
+            "lema": "alcornoque",
+            "similitud_coseno": 0.981301
+          }
+        ],
+        "escudero": [
+          {
+            "lema": "aventurero",
+            "similitud_coseno": 0.775896
+          },
+          {
+            "lema": "pasado",
+            "similitud_coseno": 0.754079
+          },
+          {
+            "lema": "gracioso",
+            "similitud_coseno": 0.747592
+          }
+        ]
+      },
+      "fuera_del_vocabulario": []
+    },
+    "skipgram": {
+      "sg": 1,
+      "vocabulario": 5724,
+      "figura": "figures/word2vec_skipgram_pca_3d.png",
+      "varianza_explicada_pct": [
+        5.6987,
+        4.9773,
+        4.5902
+      ],
+      "vecinos": {
+        "caballero": [
+          {
+            "lema": "tenar",
+            "similitud_coseno": 0.743252
+          },
+          {
+            "lema": "fazaña",
+            "similitud_coseno": 0.726087
+          },
+          {
+            "lema": "insigne",
+            "similitud_coseno": 0.705326
+          }
+        ],
+        "molino": [
+          {
+            "lema": "aspa",
+            "similitud_coseno": 0.875148
+          },
+          {
+            "lema": "viento",
+            "similitud_coseno": 0.86079
+          },
+          {
+            "lema": "toro",
+            "similitud_coseno": 0.817601
+          }
+        ],
+        "escudero": [
+          {
+            "lema": "aventurero",
+            "similitud_coseno": 0.688101
+          },
+          {
+            "lema": "usado",
+            "similitud_coseno": 0.636067
+          },
+          {
+            "lema": "asendereado",
+            "similitud_coseno": 0.63176
+          }
+        ]
+      },
+      "fuera_del_vocabulario": []
+    }
+  }
+}
